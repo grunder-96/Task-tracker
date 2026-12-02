@@ -7,7 +7,7 @@ spring:
     properties:
       "[mail.smtp.auth]": ${SENDER_SMTP_AUTH}
       "[mail.smtp.starttls.enable]": ${SENDER_SMTP_STARTTLS}
-      "[mail.smtp.starttls.required]": ${SENDER_SMTP_STARTTLS}
+      "[mail.smtp.starttls.required]": false
       "[mail.smtp.connectiontimeout]": 5000
       "[mail.smtp.timeout]": 10000
       "[mail.smtp.writetimeout]": 10000

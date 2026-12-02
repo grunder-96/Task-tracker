@@ -2,3 +2,7 @@ spring:
   kafka:
     bootstrap-servers:
       - kafka:19092
+
+  mail:
+    properties:
+      "[mail.smtp.starttls.required]": ${SENDER_SMTP_STARTTLS}

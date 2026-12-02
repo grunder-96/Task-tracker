@@ -47,6 +47,20 @@ services:
     volumes:
       - kafka_data:/var/lib/kafka/data
 
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - 8025:8025
+      - "${SENDER_SERVER_PORT}:1025"
+    environment:
+      MP_MAX_MESSAGES: 5000
+      MP_DATABASE: /data/mailpit.db
+      MP_SMTP_AUTH: ${SENDER_SERVER_LOGIN}:${SENDER_SERVER_PASSWORD}
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    volumes:
+      - mailpit_data:/data
+
 volumes:
   db_data:
   kafka_data:
+  mailpit_data:
