@@ -18,10 +18,13 @@ services:
 
   backend:
     image: grunder96/task-tracker-backend:latest
-    env_file:
-      - .env.prod
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      KAFKA_EMAIL_SENDING_TOPIC: ${KAFKA_EMAIL_SENDING_TOPIC}
     healthcheck:
       test: "curl --fail --silent localhost:8080/actuator/health | grep UP || exit 1"
       interval: 20s
@@ -37,10 +40,16 @@ services:
 
   email-sender:
     image: grunder96/task-tracker-email-sender:latest
-    env_file:
-      - .env.prod
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      SENDER_SERVER_HOST: ${SENDER_SERVER_HOST}
+      SENDER_SERVER_PORT: ${SENDER_SERVER_PORT}
+      SENDER_SERVER_LOGIN: ${SENDER_SERVER_LOGIN}
+      SENDER_SERVER_PASSWORD: ${SENDER_SERVER_PASSWORD}
+      SENDER_SMTP_AUTH: ${SENDER_SMTP_AUTH}
+      SENDER_SMTP_STARTTLS: ${SENDER_SMTP_STARTTLS}
+      SENDER_FROM_EMAIL: ${SENDER_FROM_EMAIL}
+      KAFKA_EMAIL_SENDING_TOPIC: ${KAFKA_EMAIL_SENDING_TOPIC}
     depends_on:
       kafka:
         condition: service_healthy
@@ -48,10 +57,11 @@ services:
 
   summarization-server:
     image: grunder96/task-tracker-summarization-server:latest
-    env_file:
-      - .env.prod
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      SUMMARIZATION_DB_NAME: ${SUMMARIZATION_DB_NAME}
+      SUMMARIZATION_DB_USER: ${SUMMARIZATION_DB_USER}
+      SUMMARIZATION_DB_PASSWORD: ${SUMMARIZATION_DB_PASSWORD}
     depends_on:
       database:
         condition: service_healthy
@@ -61,10 +71,18 @@ services:
 
   scheduler:
     image: grunder96/task-tracker-scheduler:latest
-    env_file:
-      - .env.prod
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      KAFKA_EMAIL_SENDING_TOPIC: ${KAFKA_EMAIL_SENDING_TOPIC}
+      KAFKA_SUMMARIZATION_REQUESTS_TOPIC: ${KAFKA_SUMMARIZATION_REQUESTS_TOPIC}
+      KAFKA_SUMMARIZATION_RESPONSES_TOPIC: ${KAFKA_SUMMARIZATION_RESPONSES_TOPIC}
+      LLM_AUTH_KEY: ${LLM_AUTH_KEY}
+      LLM_AUTH_URL: ${LLM_AUTH_URL}
+      LLM_API_BASE_URL: ${LLM_API_BASE_URL}
+      LLM_MODEL_NAME: ${LLM_MODEL_NAME}
     depends_on:
       database:
         condition: service_healthy
