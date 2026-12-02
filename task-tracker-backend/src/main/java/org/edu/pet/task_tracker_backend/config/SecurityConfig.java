@@ -57,7 +57,8 @@ public class SecurityConfig {
                                 "/index.html",
                                 "/app.js",
                                 "/style.css",
-                                "/favicon.ico")
+                                "/favicon.ico",
+                                "/actuator/health")
                         .permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
