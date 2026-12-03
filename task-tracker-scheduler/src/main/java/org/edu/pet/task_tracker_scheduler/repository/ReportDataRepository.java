@@ -18,7 +18,7 @@ import java.util.Map;
 public class ReportDataRepository {
 
     private static final String FIND_TASKS_FOR_REPORT_SQL = """
-            SELECT u.id, u.email, t.title, t.done from users u
+            SELECT u.id, u.email, t.created_at, t.done_at, t.title, t.done from users u
             JOIN user_tasks t ON t.user_id = u.id
             WHERE (t.done_at >= :start AND t.done_at < :end) OR t.done_at IS NULL
             """;
@@ -37,7 +37,8 @@ public class ReportDataRepository {
                 while (rs.next()) {
 
                     User user = new User(rs.getLong("id"), rs.getString("email"));
-                    UserTask userTask = new UserTask(rs.getString("title"), rs.getBoolean("done"));
+                    UserTask userTask = new UserTask(rs.getDate("created_at").toInstant(), rs.getDate("done_at").toInstant(),
+                            rs.getString("title"), rs.getBoolean("done"));
 
                     map.computeIfAbsent(user, key -> new ArrayList<>())
                         .add(userTask);
