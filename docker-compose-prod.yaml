@@ -42,6 +42,9 @@ services:
     image: grunder96/task-tracker-email-sender:latest
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      EMAIL_SENDER_DB_NAME: ${EMAIL_SENDER_DB_NAME}
+      EMAIL_SENDER_DB_USER: ${EMAIL_SENDER_DB_USER}
+      EMAIL_SENDER_DB_PASSWORD: ${EMAIL_SENDER_DB_PASSWORD}
       SENDER_SERVER_HOST: ${SENDER_SERVER_HOST}
       SENDER_SERVER_PORT: ${SENDER_SERVER_PORT}
       SENDER_SERVER_LOGIN: ${SENDER_SERVER_LOGIN}
@@ -51,6 +54,8 @@ services:
       SENDER_FROM_EMAIL: ${SENDER_FROM_EMAIL}
       KAFKA_EMAIL_SENDING_TOPIC: ${KAFKA_EMAIL_SENDING_TOPIC}
     depends_on:
+      database:
+        condition: service_healthy
       kafka:
         condition: service_healthy
     restart: unless-stopped
@@ -62,6 +67,12 @@ services:
       SUMMARIZATION_DB_NAME: ${SUMMARIZATION_DB_NAME}
       SUMMARIZATION_DB_USER: ${SUMMARIZATION_DB_USER}
       SUMMARIZATION_DB_PASSWORD: ${SUMMARIZATION_DB_PASSWORD}
+      KAFKA_SUMMARIZATION_REQUESTS_TOPIC: ${KAFKA_SUMMARIZATION_REQUESTS_TOPIC}
+      KAFKA_SUMMARIZATION_RESPONSES_TOPIC: ${KAFKA_SUMMARIZATION_RESPONSES_TOPIC}
+      LLM_AUTH_KEY: ${LLM_AUTH_KEY}
+      LLM_AUTH_URL: ${LLM_AUTH_URL}
+      LLM_API_BASE_URL: ${LLM_API_BASE_URL}
+      LLM_MODEL_NAME: ${LLM_MODEL_NAME}
     depends_on:
       database:
         condition: service_healthy
@@ -79,10 +90,6 @@ services:
       KAFKA_EMAIL_SENDING_TOPIC: ${KAFKA_EMAIL_SENDING_TOPIC}
       KAFKA_SUMMARIZATION_REQUESTS_TOPIC: ${KAFKA_SUMMARIZATION_REQUESTS_TOPIC}
       KAFKA_SUMMARIZATION_RESPONSES_TOPIC: ${KAFKA_SUMMARIZATION_RESPONSES_TOPIC}
-      LLM_AUTH_KEY: ${LLM_AUTH_KEY}
-      LLM_AUTH_URL: ${LLM_AUTH_URL}
-      LLM_API_BASE_URL: ${LLM_API_BASE_URL}
-      LLM_MODEL_NAME: ${LLM_MODEL_NAME}
     depends_on:
       database:
         condition: service_healthy
@@ -100,9 +107,14 @@ services:
       SUMMARIZATION_DB_NAME: ${SUMMARIZATION_DB_NAME}
       SUMMARIZATION_DB_USER: ${SUMMARIZATION_DB_USER}
       SUMMARIZATION_DB_PASSWORD: ${SUMMARIZATION_DB_PASSWORD}
+      # used by init-email-sender-db.sh to create the email sender database
+      EMAIL_SENDER_DB_NAME: ${EMAIL_SENDER_DB_NAME}
+      EMAIL_SENDER_DB_USER: ${EMAIL_SENDER_DB_USER}
+      EMAIL_SENDER_DB_PASSWORD: ${EMAIL_SENDER_DB_PASSWORD}
     volumes:
       - db_data:/var/lib/postgresql
       - ./init-summarization-db.sh:/docker-entrypoint-initdb.d/init-summarization-db.sh:ro
+      - ./init-email-sender-db.sh:/docker-entrypoint-initdb.d/init-email-sender-db.sh:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
       interval: 10s

@@ -11,11 +11,16 @@ services:
       SUMMARIZATION_DB_NAME: ${SUMMARIZATION_DB_NAME}
       SUMMARIZATION_DB_USER: ${SUMMARIZATION_DB_USER}
       SUMMARIZATION_DB_PASSWORD: ${SUMMARIZATION_DB_PASSWORD}
+      # used by init-email-sender-db.sh to create the email sender database
+      EMAIL_SENDER_DB_NAME: ${EMAIL_SENDER_DB_NAME}
+      EMAIL_SENDER_DB_USER: ${EMAIL_SENDER_DB_USER}
+      EMAIL_SENDER_DB_PASSWORD: ${EMAIL_SENDER_DB_PASSWORD}
     ports:
       - "127.0.0.1:${DB_PORT}:5432"
     volumes:
       - db_data:/var/lib/postgresql
       - ./init-summarization-db.sh:/docker-entrypoint-initdb.d/init-summarization-db.sh:ro
+      - ./init-email-sender-db.sh:/docker-entrypoint-initdb.d/init-email-sender-db.sh:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
       interval: 10s
@@ -50,7 +55,7 @@ services:
   mailpit:
     image: axllent/mailpit:v1.34
     ports:
-      - 8025:8025
+      - 127.0.0.1:8025:8025
       - "${SENDER_SERVER_PORT}:1025"
     environment:
       MP_MAX_MESSAGES: 5000

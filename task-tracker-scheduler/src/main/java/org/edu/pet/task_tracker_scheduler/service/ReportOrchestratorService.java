@@ -20,6 +20,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ReportOrchestratorService {
 
+    private static final String MESSAGE_ID_PREFIX = "email-report";
+
     private final ReportDataRepository reportDataRepository;
     private final KafkaSummarizationReplyService summarizationService;
     private final KafkaEmailSendingService emailSendingService;
@@ -47,7 +49,7 @@ public class ReportOrchestratorService {
                     continue;
                 }
 
-                emailSendingService.sendToKafka(user, summarizationResponse.report());
+                emailSendingService.sendToKafka(buildEmailMessageId(user.id(), end), user, summarizationResponse.report());
                 sent++;
 
             } catch (RuntimeException e) {
@@ -61,8 +63,16 @@ public class ReportOrchestratorService {
         log.info("Reports sending finished: sent={}, skipped={}", sent, skipped);
     }
 
+    private UUID buildNameUuid(String value) {
+        return UUID.nameUUIDFromBytes(value.getBytes(StandardCharsets.UTF_8));
+    }
+
     private UUID buildSummarizationRequestId(Long userId, Instant end) {
-        return UUID.nameUUIDFromBytes((userId + ":" + end).getBytes(StandardCharsets.UTF_8));
+        return buildNameUuid(userId + ":" + end);
+    }
+
+    private UUID buildEmailMessageId(Long userId, Instant end) {
+        return buildNameUuid(MESSAGE_ID_PREFIX + ":" + userId + ":" + end);
     }
 
     private SummarizationRequest prepareSummarizationRequest(Long userId, Instant end, List<UserTask> tasks) {

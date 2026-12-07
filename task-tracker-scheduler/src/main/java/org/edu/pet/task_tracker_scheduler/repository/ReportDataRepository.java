@@ -1,12 +1,15 @@
 package org.edu.pet.task_tracker_scheduler.repository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.edu.pet.task_tracker_scheduler.model.User;
 import org.edu.pet.task_tracker_scheduler.model.UserTask;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.sql.ResultSet;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -37,8 +40,11 @@ public class ReportDataRepository {
                 while (rs.next()) {
 
                     User user = new User(rs.getLong("id"), rs.getString("email"));
-                    UserTask userTask = new UserTask(rs.getDate("created_at").toInstant(), rs.getDate("done_at").toInstant(),
-                            rs.getString("title"), rs.getBoolean("done"));
+
+                    Instant createdAt = convertTime("created_at", rs);
+                    Instant doneAt = convertTime("done_at", rs);
+                    UserTask userTask = new UserTask(createdAt, doneAt,
+                        rs.getString("title"), rs.getBoolean("done"));
 
                     map.computeIfAbsent(user, key -> new ArrayList<>())
                         .add(userTask);
@@ -46,5 +52,12 @@ public class ReportDataRepository {
 
                 return map;
             });
+    }
+
+    @SneakyThrows
+    private Instant convertTime(String columnLabel, ResultSet rs) {
+
+        OffsetDateTime offsetDateTime = rs.getObject(columnLabel, OffsetDateTime.class);
+        return offsetDateTime == null ? null : offsetDateTime.toInstant();
     }
 }

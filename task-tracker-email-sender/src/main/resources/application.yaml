@@ -1,4 +1,8 @@
 spring:
+  datasource:
+    username: ${EMAIL_SENDER_DB_USER}
+    password: ${EMAIL_SENDER_DB_PASSWORD}
+
   mail:
     host: ${SENDER_SERVER_HOST}
     port: ${SENDER_SERVER_PORT}

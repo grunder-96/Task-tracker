@@ -9,6 +9,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -23,9 +24,9 @@ public class KafkaEmailSendingService {
     private final KafkaTemplate<String, Object> template;
     private final AppKafkaProperties appKafkaProperties;
 
-    public void sendToKafka(User user, String report) {
+    public void sendToKafka(UUID messageId, User user, String report) {
 
-        EmailMessage emailMessage = new EmailMessage(user.email(), SUBJECT, report);
+        EmailMessage emailMessage = new EmailMessage(messageId, user.email(), SUBJECT, report);
 
         try {
 

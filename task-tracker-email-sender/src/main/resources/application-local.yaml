@@ -2,8 +2,11 @@ spring:
   config:
     import: "file:.env[.properties]"
 
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT}/${EMAIL_SENDER_DB_NAME}
+
 logging:
   level:
-    org.springframework.kafka: DEBUG
+    org.springframework.kafka: INFO
     org.apache.kafka: WARN
     org.springframework.kafka.listener.DefaultErrorHandler: TRACE
