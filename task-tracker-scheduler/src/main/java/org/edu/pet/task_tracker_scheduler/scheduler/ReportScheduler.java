@@ -2,30 +2,30 @@ package org.edu.pet.task_tracker_scheduler.scheduler;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.edu.pet.task_tracker_scheduler.config.SchedulerProperties;
+import org.edu.pet.task_tracker_scheduler.model.ReportPeriod;
 import org.edu.pet.task_tracker_scheduler.service.ReportOrchestratorService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.time.Clock;
+import java.time.LocalDate;
 
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class ReportScheduler {
 
-    private static final Duration REPORT_PERIOD = Duration.ofDays(1);
-
+    private final SchedulerProperties schedulerProperties;
     private final ReportOrchestratorService orchestratorService;
+    private final Clock clock;
 
-    @Scheduled(cron = "${app.scheduler.cron}")
+    @Scheduled(cron = "${app.scheduler.cron}", zone = "${app.scheduler.zone}")
     public void run() {
 
-        Instant end = Instant.now().truncatedTo(ChronoUnit.HOURS);
-        Instant start = end.minus(REPORT_PERIOD);
+        LocalDate reportDate = LocalDate.now(clock.withZone(schedulerProperties.zone())).minusDays(1);
 
-        log.info("Report sending for period {} - {} started", start, end);
-        orchestratorService.sendReports(start, end);
+        log.info("Report sending for {} started", reportDate);
+        orchestratorService.sendReports(ReportPeriod.ofDay(reportDate, schedulerProperties.zone()));
     }
 }

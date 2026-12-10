@@ -87,6 +87,9 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
+      SCHEDULER_DB_USER: ${SCHEDULER_DB_USER}
+      SCHEDULER_DB_PASSWORD: ${SCHEDULER_DB_PASSWORD}
+      SCHEDULER_DB_NAME: ${SCHEDULER_DB_NAME}
       KAFKA_EMAIL_SENDING_TOPIC: ${KAFKA_EMAIL_SENDING_TOPIC}
       KAFKA_SUMMARIZATION_REQUESTS_TOPIC: ${KAFKA_SUMMARIZATION_REQUESTS_TOPIC}
       KAFKA_SUMMARIZATION_RESPONSES_TOPIC: ${KAFKA_SUMMARIZATION_RESPONSES_TOPIC}
@@ -111,10 +114,15 @@ services:
       EMAIL_SENDER_DB_NAME: ${EMAIL_SENDER_DB_NAME}
       EMAIL_SENDER_DB_USER: ${EMAIL_SENDER_DB_USER}
       EMAIL_SENDER_DB_PASSWORD: ${EMAIL_SENDER_DB_PASSWORD}
+      # used by init-scheduler-db.sh to create the scheduler database
+      SCHEDULER_DB_NAME: ${SCHEDULER_DB_NAME}
+      SCHEDULER_DB_USER: ${SCHEDULER_DB_USER}
+      SCHEDULER_DB_PASSWORD: ${SCHEDULER_DB_PASSWORD}
     volumes:
       - db_data:/var/lib/postgresql
       - ./init-summarization-db.sh:/docker-entrypoint-initdb.d/init-summarization-db.sh:ro
       - ./init-email-sender-db.sh:/docker-entrypoint-initdb.d/init-email-sender-db.sh:ro
+      - ./init-scheduler-db.sh:/docker-entrypoint-initdb.d/init-scheduler-db.sh:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
       interval: 10s

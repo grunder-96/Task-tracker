@@ -1,8 +1,4 @@
 spring:
-  datasource:
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
-
   kafka:
     bootstrap-servers:
       - ${KAFKA_EXTERNAL_HOST}:${KAFKA_EXTERNAL_PORT}
@@ -23,6 +19,13 @@ spring:
         "[spring.json.value.default.type]": org.edu.pet.task_tracker_scheduler.dto.SummarizationResponse
 
 app:
+  datasource:
+    user-tasks:
+      username: ${DB_USER}
+      password: ${DB_PASSWORD}
+    reports:
+      username: ${SCHEDULER_DB_USER}
+      password: ${SCHEDULER_DB_PASSWORD}
   kafka:
     summarization:
       requests-topic-name: ${KAFKA_SUMMARIZATION_REQUESTS_TOPIC}
@@ -31,3 +34,7 @@ app:
       reply-timeout: 60s
   scheduler:
     cron: 0 0 0 * * *
+    zone: UTC
+    retry-attempts: 3
+    retry-batch-size: 50
+    retry-delay: 5m

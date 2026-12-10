@@ -2,5 +2,9 @@ spring:
   config:
     import: "file:.env[.properties]"
 
+app:
   datasource:
-    url: jdbc:postgresql://localhost:${DB_PORT}/${DB_NAME}
+    user-tasks:
+      jdbc-url: jdbc:postgresql://localhost:${DB_PORT}/${DB_NAME}
+    reports:
+      jdbc-url: jdbc:postgresql://localhost:${DB_PORT}/${SCHEDULER_DB_NAME}

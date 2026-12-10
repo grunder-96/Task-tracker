@@ -3,5 +3,9 @@ spring:
     bootstrap-servers:
       - kafka:19092
 
+app:
   datasource:
-    url: jdbc:postgresql://database:5432/${DB_NAME}
+    user-tasks:
+      jdbc-url: jdbc:postgresql://database:5432/${DB_NAME}
+    reports:
+      jdbc-url: jdbc:postgresql://database:5432/${SCHEDULER_DB_NAME}
