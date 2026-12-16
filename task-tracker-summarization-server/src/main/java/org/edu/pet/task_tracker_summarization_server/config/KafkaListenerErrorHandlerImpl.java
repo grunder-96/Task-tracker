@@ -3,8 +3,10 @@ package org.edu.pet.task_tracker_summarization_server.config;
 import lombok.extern.slf4j.Slf4j;
 import org.edu.pet.task_tracker_summarization_server.dto.SummarizationRequest;
 import org.edu.pet.task_tracker_summarization_server.dto.SummarizationResponse;
+import org.edu.pet.task_tracker_summarization_server.enums.SummarizationErrorCode;
 import org.edu.pet.task_tracker_summarization_server.exception.AbstractLlmException;
 import org.edu.pet.task_tracker_summarization_server.exception.LlmAuthException;
+import org.edu.pet.task_tracker_summarization_server.exception.ReportStorageException;
 import org.springframework.kafka.listener.KafkaListenerErrorHandler;
 import org.springframework.kafka.listener.ListenerExecutionFailedException;
 import org.springframework.messaging.Message;
@@ -21,18 +23,35 @@ public class KafkaListenerErrorHandlerImpl implements KafkaListenerErrorHandler 
         String requestId = extractRequestId(message);
         Throwable cause = exception.getCause();
 
-        switch (cause) {
-            case LlmAuthException authException ->
-                    log.error("LLM authentication failed for request {}: {}", requestId, authException.getMessage());
-            case AbstractLlmException llmException ->
-                    log.warn("Llm error(status: {}) for request {}: {}", llmException.getStatusCode(), requestId, llmException.getMessage());
-            case ResourceAccessException accessException ->
-                    log.warn("LLM is unreachable for request {}: {}", requestId, accessException.getMessage());
-            case null, default ->
-                    log.error("Unexpected error while building report for request {}", requestId, exception);
-        }
+        SummarizationErrorCode errorCode = switch (cause) {
+            case LlmAuthException e -> {
 
-        return SummarizationResponse.failed("Failed to generate report");
+                log.error("LLM authentication failed for request {}: {}", requestId, e.getMessage());
+                yield SummarizationErrorCode.LLM_AUTH_FAILED;
+            }
+            case AbstractLlmException e -> {
+
+                log.warn("Llm error(status: {}) for request {}: {}", e.getStatusCode(), requestId, e.getMessage());
+                yield e.getStatusCode() >= 500 ? SummarizationErrorCode.LLM_SERVER_ERROR : SummarizationErrorCode.LLM_CLIENT_ERROR;
+            }
+            case ResourceAccessException e -> {
+
+                log.warn("LLM is unreachable for request {}: {}", requestId, e.getMessage());
+                yield SummarizationErrorCode.LLM_UNAVAILABLE;
+            }
+            case ReportStorageException e -> {
+
+                log.warn("Report storage failure for request {}: {}", requestId, e.getMessage());
+                yield SummarizationErrorCode.REPORT_STORAGE_UNAVAILABLE;
+            }
+            case null, default -> {
+
+                log.error("Unexpected error while building report for request {}", requestId, exception);
+                yield SummarizationErrorCode.UNEXPECTED;
+            }
+        };
+
+        return SummarizationResponse.failed(errorCode);
     }
 
     private String extractRequestId(Message<?> message) {

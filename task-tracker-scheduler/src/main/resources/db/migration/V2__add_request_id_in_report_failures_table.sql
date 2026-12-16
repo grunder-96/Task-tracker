@@ -1,0 +1,1 @@
+ALTER TABLE report_failures ADD COLUMN request_id UUID NOT NULL;

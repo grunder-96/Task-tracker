@@ -3,6 +3,7 @@ package org.edu.pet.task_tracker_summarization_server.listener;
 import lombok.RequiredArgsConstructor;
 import org.edu.pet.task_tracker_summarization_server.dto.SummarizationRequest;
 import org.edu.pet.task_tracker_summarization_server.dto.SummarizationResponse;
+import org.edu.pet.task_tracker_summarization_server.enums.SummarizationErrorCode;
 import org.edu.pet.task_tracker_summarization_server.service.SummarizationService;
 import org.edu.pet.task_tracker_summarization_server.summarization.SummarizationInputData;
 import org.edu.pet.task_tracker_summarization_server.summarization.SummarizationInputPreparer;
@@ -24,7 +25,7 @@ public class SummarizationListener {
     public SummarizationResponse listen(SummarizationRequest request) {
 
         return requestChecker.findViolationMessage(request)
-            .map(SummarizationResponse::failed)
+            .map(violation -> SummarizationResponse.failed(SummarizationErrorCode.INVALID_REQUEST))
             .orElseGet(() -> {
 
                 SummarizationInputData summarizationInputData = summarizationInputPreparer.prepare(request.tasks());

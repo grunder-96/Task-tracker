@@ -3,6 +3,7 @@ package org.edu.pet.task_tracker_summarization_server.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.edu.pet.task_tracker_summarization_server.entity.ReportEntity;
+import org.edu.pet.task_tracker_summarization_server.exception.ReportStorageException;
 import org.edu.pet.task_tracker_summarization_server.repository.ReportRepository;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +34,7 @@ public class ReportStorage {
         } catch (RuntimeException e) {
 
             log.error("Report lookup failed for request {}", id, e);
-            return Optional.empty();
+            throw new ReportStorageException("Report storage unavailable for lookup", e);
         }
     }
 
@@ -42,7 +43,9 @@ public class ReportStorage {
         try {
             reportRepository.save(new ReportEntity(id, report));
         } catch (RuntimeException e) {
+
             log.error("Failed to save report for request {}", id, e);
+            throw new ReportStorageException("Report storage unavailable for save", e);
         }
     }
 }

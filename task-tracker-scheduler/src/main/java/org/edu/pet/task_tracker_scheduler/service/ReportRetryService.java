@@ -3,6 +3,7 @@ package org.edu.pet.task_tracker_scheduler.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.edu.pet.task_tracker_scheduler.config.SchedulerProperties;
+import org.edu.pet.task_tracker_scheduler.enums.ReportFailureCode;
 import org.edu.pet.task_tracker_scheduler.model.FailedReport;
 import org.edu.pet.task_tracker_scheduler.model.ReportPeriod;
 import org.edu.pet.task_tracker_scheduler.model.User;
@@ -13,6 +14,7 @@ import org.edu.pet.task_tracker_scheduler.repository.UserTaskRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -64,7 +66,8 @@ public class ReportRetryService {
         } catch (RuntimeException e) {
 
             log.warn("Retry failed for user {}, period {}: {}", userId, reportPeriod.key(), e.getMessage());
-            reportFailureRepository.recordFailure(userId, reportPeriod, e.getMessage());
+            UUID userUuid = ReportIds.buildEmailMessageId(userId, reportPeriod);
+            reportFailureRepository.recordFailure(userId, reportPeriod, ReportFailureCode.UNEXPECTED, userUuid);
         }
     }
 }

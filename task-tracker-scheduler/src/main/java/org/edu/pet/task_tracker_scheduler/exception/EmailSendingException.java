@@ -1,12 +1,10 @@
 package org.edu.pet.task_tracker_scheduler.exception;
 
-public class EmailSendingException extends RuntimeException {
+import org.edu.pet.task_tracker_scheduler.enums.ReportFailureCode;
 
-    public EmailSendingException(String message) {
-        super(message);
-    }
+public class EmailSendingException extends AbstractSchedulerException {
 
     public EmailSendingException(String message, Throwable cause) {
-        super(message, cause);
+        super(ReportFailureCode.EMAIL_SENDING_FAILED, message, cause);
     }
 }
