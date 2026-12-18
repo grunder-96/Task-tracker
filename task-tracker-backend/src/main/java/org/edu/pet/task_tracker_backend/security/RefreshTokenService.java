@@ -49,7 +49,7 @@ public class RefreshTokenService {
     }
 
     // get userId and revoke current token
-    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
+    @Transactional
     public Long consumeAndGetUserId(String rawToken) {
 
         if (rawToken == null || rawToken.isBlank()) {

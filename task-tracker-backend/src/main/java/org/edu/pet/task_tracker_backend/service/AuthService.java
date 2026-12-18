@@ -6,6 +6,7 @@ import org.edu.pet.task_tracker_backend.dto.auth.LoginRequest;
 import org.edu.pet.task_tracker_backend.dto.auth.RegisterRequest;
 import org.edu.pet.task_tracker_backend.dto.auth.UserInfoResponse;
 import org.edu.pet.task_tracker_backend.entity.UserEntity;
+import org.edu.pet.task_tracker_backend.exception.InvalidRefreshTokenException;
 import org.edu.pet.task_tracker_backend.security.CustomUserDetails;
 import org.edu.pet.task_tracker_backend.security.JwtAccessTokenProvider;
 import org.edu.pet.task_tracker_backend.security.RefreshTokenService;
@@ -14,6 +15,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +27,7 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder passwordEncoder;
 
+    @Transactional
     public AuthTokensResponse register(RegisterRequest registerRequest) {
 
         UserEntity userEntity = buildFrom(registerRequest);
@@ -46,6 +49,7 @@ public class AuthService {
         return prepareTokensResponse(customUserDetails.getId(), customUserDetails.getUsername());
     }
 
+    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public AuthTokensResponse refresh(String rawRefreshToken) {
 
         Long userId = refreshTokenService.consumeAndGetUserId(rawRefreshToken);
