@@ -1,6 +1,7 @@
 package org.edu.pet.task_tracker_backend.config;
 
 import lombok.RequiredArgsConstructor;
+import org.edu.pet.task_tracker_backend.repository.UserRepository;
 import org.edu.pet.task_tracker_backend.security.JwtAccessTokenProvider;
 import org.edu.pet.task_tracker_backend.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
@@ -13,7 +14,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -25,13 +25,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final UserDetailsService userDetailsService;
+    private final UserRepository userRepository;
     private final JwtAccessTokenProvider accessTokenProvider;
     private final AuthenticationEntryPoint authenticationEntryPoint;
 
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
-        return new JwtAuthenticationFilter(accessTokenProvider, userDetailsService);
+        return new JwtAuthenticationFilter(accessTokenProvider, userRepository);
     }
 
     @Bean
